@@ -29,7 +29,9 @@ jobs:
         run: make build
       - name: App tests
         timeout-minutes: 15
+        env:
+          TEST_RUNNER_CI: "1"   # reaches the test process as CI=1; skips tests that need accessibility permission
         run: |
           set -o pipefail
           xcodebuild -project SerialDeck.xcodeproj -scheme SerialDeck -derivedDataPath build test 2>&1 \
-            | grep -E "^(✔|✘|◇) |Test run with|error:|TEST (SUCCEEDED|FAILED)|BUILD FAILED|Testing started"
+            | grep -E "^(✔|✘|◇) |Test run with| error: |TEST (SUCCEEDED|FAILED)|BUILD FAILED"
