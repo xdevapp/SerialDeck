@@ -272,49 +272,55 @@ private struct Sandbox {
         return chunks.map { parser.feed($0) }
     }
 
+    /// Typed locals keep the comparison cheap for the type checker (Swift 6.2 timed out on the inline form).
+    private func expectProgress(_ chunks: [String], _ expected: [Double?], sourceLocation: SourceLocation = #_sourceLocation) {
+        let actual: [Double?] = feedAll(chunks)
+        #expect(actual == expected, sourceLocation: sourceLocation)
+    }
+
     @Test func esptoolV4CarriageReturnUpdates() {
-        #expect(feedAll([
+        expectProgress([
             "Compressed 262144 bytes to 140000...\n",
             "Writing at 0x00010000... (11 %)",
             "\rWriting at 0x00014000... (22 %)\rWriting at 0x00018000... (33 %)",
             "\rWriting at 0x0004c000... (100 %)\nWrote 262144 bytes (140000 compressed) at 0x00010000 in 3.2 seconds (effective 655.4 kbit/s)...\n",
             "Hash of data verified.\n",
-        ]) == [nil, 0.11, 0.33, 1.0, nil])
+        ], [nil, 0.11, 0.33, 1.0, nil])
     }
 
     @Test func chunkSplitMidLine() {
         // Splits inside the number, before the percent sign and inside the address.
-        #expect(feedAll(["Writing at 0x0001", "4000... (4", "2 %", ")\rWriting at 0x00018000... (5", "7 %)\r"]) == [nil, nil, 0.42, 0.42, 0.57])
+        expectProgress(["Writing at 0x0001", "4000... (4", "2 %", ")\rWriting at 0x00018000... (5", "7 %)\r"], [nil, nil, 0.42, 0.42, 0.57])
     }
 
     /// Captured from esptool v5.6.0's own progress_bar() with stdout piped.
     @Test func esptoolV5() {
-        #expect(feedAll([
+        expectProgress([
             "Connected to ESP32-S3 on /dev/x:\n",
             "Writing at 0x00010000                                  0.0% 0/262144 bytes... \n",
             "Writing at 0x0001c350 ━━━━━╸                          19.1% 50000/262144 bytes... \nWriting at 0x0002e240 ━━━━━━━━━━━━━━",
             "                 47.1% 123456/262144 bytes... \n",
             "Writing at 0x00050000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.0% 262144/262144 bytes... \n",
             "Wrote 262144 bytes (140000 compressed) at 0x00010000 in 3.2 seconds (655.4 kbit/s).\n",
-        ]) == [nil, 0.0, 19.1 / 100, 47.1 / 100, 1.0, nil])
+        ], [nil, 0.0, 19.1 / 100, 47.1 / 100, 1.0, nil])
     }
 
     @Test func avrdudeBar() {
-        #expect(feedAll([
+        expectProgress([
             "avrdude: writing 924 bytes flash ...\n\nWriting | ",
             "#####", "####################",
             "######################### | 100% 0.15s\n\n",
             "avrdude: 924 bytes of flash written\n",
             "Reading | ##########",
-        ]) == [nil, 0.1, 0.5, 1.0, nil, 0.2])
+        ], [nil, 0.1, 0.5, 1.0, nil, 0.2])
     }
 
     @Test func avrdudeTerminalStylePercent() {
-        #expect(feedAll(["\rWriting | ################                                   | 32% 0.05s", "\rWriting | ######", "########### | 33"]) == [0.32, 0.12, 0.34])
+        expectProgress(["\rWriting | ################                                   | 32% 0.05s", "\rWriting | ######", "########### | 33"], [0.32, 0.12, 0.34])
     }
 
     @Test func ordinaryOutputHasNoProgress() {
-        #expect(feedAll(["Serial port /dev/cu.x\n", "Connecting....\n", "Stub flasher running.\n", "a | b\n", "# comment\n"]) == [nil, nil, nil, nil, nil])
+        expectProgress(["Serial port /dev/cu.x\n", "Connecting....\n", "Stub flasher running.\n", "a | b\n", "# comment\n"], [nil, nil, nil, nil, nil])
     }
 }
 
