@@ -602,7 +602,7 @@ Everything listed under [Automated tests](#automated-tests): the three core modu
 
 - The **light appearance** and the **Settings window** have not been looked at; the UI was exercised in the dark appearance with the English localisation.
 - The **Developer ID / notarization path** of `scripts/release.sh` and the release workflow.
-- **Both GitHub workflows** have never run.
+- **The Release workflow** (tag → signed, notarized dmg → GitHub Release) has never run. The CI workflow runs on GitHub's `macos-26` image; the accessibility tests are skipped there because the runner grants no accessibility permission.
 
 The [hardware check-list](USER_GUIDE.md#hardware-check-list) in the User Guide tracks the same items per check.
 
