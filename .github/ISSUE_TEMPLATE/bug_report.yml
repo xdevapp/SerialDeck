@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: SerialDeck version
+      description: SerialDeck → About SerialDeck
+      placeholder: "0.1.0 (1)"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac
+      placeholder: "macOS 15.5, MacBook Air M2"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Board / adapter and VID:PID
+      description: The VID:PID is shown in the port list; also name the USB-serial chip if you know it.
+      placeholder: "ESP32-DevKitC, CP2102, 10C4:EA60"
+    validations:
+      required: true
+  - type: input
+    id: port-settings
+    attributes:
+      label: Baud rate and port settings
+      placeholder: "115200 8N1, no flow control"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connect …
+        2. Click …
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+      description: Include the error text, terminal output or a screenshot. For flashing problems paste the esptool/avrdude log.
+    validations:
+      required: true
