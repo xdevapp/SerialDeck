@@ -23,7 +23,13 @@ jobs:
         run: brew install xcodegen
       - name: Toolchain
         run: xcodebuild -version && swift --version
-      - name: Tests (swift test + app tests)
-        run: make test
+      - name: Package tests
+        run: swift test
       - name: Build Release app
         run: make build
+      - name: App tests
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          xcodebuild -project SerialDeck.xcodeproj -scheme SerialDeck -derivedDataPath build test 2>&1 \
+            | grep -E "^(✔|✘|◇) |Test run with|error:|TEST (SUCCEEDED|FAILED)|BUILD FAILED|Testing started"
