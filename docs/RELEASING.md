@@ -87,7 +87,10 @@ so it does not disturb the development build in `build/`. Then, if publishing by
 
 The app icon is generated: `make icon` redraws `App/Assets.xcassets/AppIcon.appiconset` from `scripts/make-icon.swift`.
 
-## What users see with an un-notarized build
+## What a build without Developer ID looks like to a user
+
+Releases are notarized, so this applies only to a build made locally without the certificate
+(`make dist` on a Mac that does not have it) and handed to somebody else.
 
 After downloading with a browser the app is quarantined. On first launch macOS says SerialDeck
 "cannot be opened because Apple cannot check it for malicious software" (wording varies by version). To run it:

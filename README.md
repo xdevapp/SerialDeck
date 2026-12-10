@@ -59,18 +59,9 @@ SerialDeck is a native macOS serial monitor, plotter and firmware-flashing front
 
 The app is a universal binary (Apple silicon and Intel) for macOS 14 or later.
 
-### First launch: the Gatekeeper prompt
-
-Current releases are **ad-hoc signed and not notarized by Apple**, so macOS blocks the first launch of a downloaded copy with a message that it cannot check the app for malicious software. To open it:
-
-- **macOS 15 and later:** try to open the app once, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**, and confirm.
-- **macOS 14:** right-click the app → **Open** → **Open**.
-- Or remove the quarantine flag in Terminal:
-  ```sh
-  xattr -dr com.apple.quarantine /Applications/SerialDeck.app
-  ```
-
-This is needed once per downloaded version. You can check the download against the `.sha256` file attached to the release first; see [Verifying a downloaded build](docs/RELEASING.md#verifying-a-downloaded-build).
+Releases are signed with Developer ID and notarized by Apple, so a downloaded copy opens like any
+other app. You can check the download against the `.sha256` file attached to the release first; see
+[Verifying a downloaded build](docs/RELEASING.md#verifying-a-downloaded-build).
 
 ### Tools for flashing (optional)
 
