@@ -2,8 +2,11 @@
 
 SerialDeck is distributed only through GitHub Releases (no Mac App Store build). A release is a
 universal (arm64 + x86_64) `SerialDeck-<version>.dmg`, the same app as a `.zip`, and a `.sha256` file.
-Everything is produced by one script, `scripts/release.sh`, which runs both locally (`make dist`)
-and in `.github/workflows/release.yml`.
+
+The build-and-publish process is not in this repository. It is the one every app in the organisation
+uses, [xdevapp/release](https://github.com/xdevapp/release): `.github/workflows/release.yml` here is
+the few lines that say which app, and `make dist` runs the same script locally. Until 2026-12-10 this
+repository carried its own `scripts/release.sh`; the shared script is that one, generalised.
 
 ## Cutting a release
 
@@ -17,87 +20,62 @@ and in `.github/workflows/release.yml`.
    git push origin vX.Y.Z
    ```
 
-4. The **Release** workflow runs the tests, builds, signs, packages and publishes the GitHub Release
-   with the dmg, zip and checksums attached. It can also be started manually
-   (Actions → Release → Run workflow, enter the version); the tag is then created at that commit.
+4. The **Release** workflow runs the tests, then builds, signs, notarizes, packages and publishes the
+   GitHub Release with the dmg, zip and checksums attached. Started again after a failure, it replaces
+   the files on the release it finds.
 
-Versioning has a single source: the tag. `vX.Y.Z` becomes `MARKETING_VERSION` (CFBundleShortVersionString)
-and the workflow run number becomes `CURRENT_PROJECT_VERSION` (CFBundleVersion). The values in
-`project.yml` (`0.1.0` / `1`) are only defaults for local development builds; nothing needs bumping there.
+The tag is the version: `vX.Y.Z` becomes `MARKETING_VERSION` (CFBundleShortVersionString), and the
+commit count becomes `CURRENT_PROJECT_VERSION` (CFBundleVersion). The values in `project.yml`
+(`0.1.0` / `1`) are defaults for local development builds; nothing needs bumping there. A manual run
+(Actions → Release → Run workflow) has no tag to read, so it builds the version in `project.yml` and
+publishes it as `v<that version>` — useful for exercising the workflow, not the way to cut a release.
 
-## Signing modes
+## Signing
 
-| | Developer ID (notarized) | Ad-hoc (default today) |
-|---|---|---|
-| Selected when | `DEVELOPER_ID_APPLICATION` is set | it is not set |
-| Signature | Developer ID, hardened runtime, secure timestamp | ad-hoc (`-`), hardened runtime |
-| Notarization | `notarytool submit --wait`, ticket stapled to app and dmg | none |
-| First launch for users | opens normally | blocked by Gatekeeper, see below |
-
-If Developer ID mode is requested and anything fails (missing key, rejected notarization), the script
-and the workflow fail; they never fall back to ad-hoc.
-
-**Current state:** no *Developer ID Application* certificate or repository secrets are configured yet. Until the
-certificate is created and the secrets below are added, every release is ad-hoc signed and the workflow
-prepends a Gatekeeper notice (`scripts/unsigned-notice.md`) to the release notes.
+A release is signed with a *Developer ID Application* certificate (Hardened Runtime, secure
+timestamp), notarized with `notarytool`, and the ticket is stapled to the app and to the dmg, which is
+signed and notarized as well. If any of that fails — a missing key, a rejected notarization — the
+workflow fails. It never falls back to an ad-hoc signature and never publishes an un-notarized build.
 
 The app is not sandboxed (it opens arbitrary serial devices and runs `esptool` / `avrdude`). Hardened
-Runtime needs no entitlements for that, so the app is signed without an entitlements file.
+Runtime needs no entitlements for that, so the app is signed without an entitlements file. The bundle
+contains no nested code (the SwiftPM libraries are linked statically); the script refuses to continue
+if it finds any, because nested code has to be signed inside-out first.
 
-## Repository secrets
+## Secrets
 
-Settings → Secrets and variables → Actions → New repository secret. All six signing secrets are
-needed for a notarized release; with `DEVELOPER_ID_APPLICATION` absent the others are ignored.
+The workflow passes the organisation's signing secrets on with `secrets: inherit`; none is set in
+this repository by hand. The names are the same for every app, and
+[xdevapp/release](https://github.com/xdevapp/release#the-secrets) says what each one is:
 
-| Secret | Value | How to obtain |
-|---|---|---|
-| `DEVELOPER_ID_APPLICATION` | Identity name, e.g. `Developer ID Application: Alexey Pazyuk (TEAMID)` | `security find-identity -v -p codesigning` after installing the certificate |
-| `DEVELOPER_ID_P12_BASE64` | Certificate + private key, base64 | see below |
-| `DEVELOPER_ID_P12_PASSWORD` | Password chosen when exporting the `.p12` | — |
-| `NOTARY_KEY_P8_BASE64` | App Store Connect API key file, base64 | see below |
-| `NOTARY_KEY_ID` | Key ID of that API key (10 characters) | shown next to the key in App Store Connect |
-| `NOTARY_ISSUER_ID` | Issuer ID (UUID) | shown above the key list in App Store Connect |
+| Name | What it is |
+|---|---|
+| `MAC_DEVID_CERT_P12`, `MAC_DEVID_CERT_PASSWORD` | the *Developer ID Application* certificate with its private key, base64, and the password it was exported with |
+| `ASC_KEY_P8` | an App Store Connect API key (`.p8`, base64), which is what `notarytool` authenticates with |
+| `ASC_KEY_ID`, `ASC_ISSUER_ID` | that key's two identifiers — variables, not secrets |
 
 `GITHUB_TOKEN` is provided automatically; the release job is the only one with `contents: write`.
 
-### Developer ID Application certificate
-
-Requires a paid Apple Developer Program membership; only the Account Holder can create Developer ID certificates.
-
-1. Xcode → Settings → Accounts → select the team → Manage Certificates → **+** → **Developer ID Application**.
-   (Or: Keychain Access → Certificate Assistant → Request a Certificate From a Certificate Authority → save the
-   CSR, then <https://developer.apple.com/account/resources/certificates/add> → Developer ID Application →
-   upload the CSR, download the `.cer` and double-click it.)
-2. Keychain Access → login → My Certificates → right-click *Developer ID Application: …* →
-   **Export…** → format `.p12`, set a strong password.
-3. Encode and copy to the clipboard, then delete the file:
-
-   ```sh
-   base64 -i DeveloperID.p12 | pbcopy    # paste as DEVELOPER_ID_P12_BASE64
-   rm DeveloperID.p12
-   ```
-
-### App Store Connect API key for notarytool
-
-1. <https://appstoreconnect.apple.com/access/integrations/api> → Team Keys → **+**.
-2. Name it e.g. "SerialDeck notarization", access role **Developer** (the least-privileged role that can notarize).
-3. Download `AuthKey_<KEYID>.p8` (possible only once). Note the **Key ID** and the **Issuer ID**.
-4. `base64 -i AuthKey_<KEYID>.p8 | pbcopy` → paste as `NOTARY_KEY_P8_BASE64`; store the file somewhere safe.
+A fork has none of these, and a release from one fails at the signing step rather than publishing
+something unsigned. To look at a build from a fork, use `make dist`.
 
 ## Releasing locally
 
-Requirements: Xcode with Swift 6, XcodeGen (`brew install xcodegen`).
+Requirements: Xcode with Swift 6, XcodeGen (`brew install xcodegen`), and a checkout of
+[xdevapp/release](https://github.com/xdevapp/release) next to this one (or `RELEASE=<its path>`).
 
 ```sh
-make dist                                   # version from project.yml, ad-hoc signed
-VERSION=1.2.3 BUILD_NUMBER=42 make dist     # explicit version
+make dist                 # version from project.yml
 
-# Developer ID + notarization (identity must be in your keychain):
-DEVELOPER_ID_APPLICATION="Developer ID Application: Alexey Pazyuk (TEAMID)" \
-NOTARY_KEY_ID=XXXXXXXXXX NOTARY_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx \
-NOTARY_KEY_PATH=~/keys/AuthKey_XXXXXXXXXX.p8 \
-VERSION=1.2.3 make dist
+# Developer ID + notarization: the identity must be in your keychain, and the key at
+# ~/.appstoreconnect/private_keys/AuthKey_XXXXXXXXXX.p8
+ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx \
+APP_VERSION=1.2.3 make dist
 ```
+
+With a *Developer ID Application* identity in the keychain `make dist` signs with it and then needs
+the two `ASC_` values to notarize; without one the build is signed to run locally and is not notarized
+(Gatekeeper will stop it on another Mac, see below).
 
 Output goes to `dist/`; the build uses its own derived-data directory `build-release/` (both git-ignored),
 so it does not disturb the development build in `build/`. Then, if publishing by hand:

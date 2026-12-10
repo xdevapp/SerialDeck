@@ -1,20 +1,24 @@
 name: Release
 
-# Tag push vX.Y.Z (or a manual run with a version) -> tests -> dmg/zip -> GitHub Release.
-# With the signing secrets set (docs/RELEASING.md) the build is Developer ID signed and
-# notarized; without them it is ad-hoc signed and the release notes say so.
+# Tag vX.Y.Z -> tests -> a Developer ID signed, notarized dmg and zip -> GitHub Release.
+#
+# The build-and-publish process itself is not here. It is the one every app in the
+# organisation uses and lives in xdevapp/release; this file is the lines that say which
+# app. The signing secrets come from the organisation (docs/RELEASING.md names them).
 
 on:
   push:
-    tags: ["v*"]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  # A manual run builds the version in project.yml and publishes it as v<that version>.
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Version to release, e.g. 1.2.3 (tag v1.2.3 is created at this commit if missing)"
-        required: true
 
 permissions:
   contents: read
+
+# The build number is the commit count; two runs racing would take the same one.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -22,76 +26,14 @@ jobs:
 
   release:
     needs: test
-    runs-on: macos-26
-    timeout-minutes: 60
     permissions:
       contents: write   # create the release and upload assets
-    env:
-      RAW_VERSION: ${{ inputs.version || github.ref_name }}
-      DEVELOPER_ID_APPLICATION: ${{ secrets.DEVELOPER_ID_APPLICATION }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Resolve version
-        run: |
-          v="${RAW_VERSION#v}"
-          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$RAW_VERSION' is not vX.Y.Z"; exit 1; }
-          echo "VERSION=$v" >> "$GITHUB_ENV"
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Import Developer ID certificate and notary key
-        if: env.DEVELOPER_ID_APPLICATION != ''
-        env:
-          P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
-          P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
-          NOTARY_KEY_P8_BASE64: ${{ secrets.NOTARY_KEY_P8_BASE64 }}
-        run: |
-          set -euo pipefail
-          [[ -n "$P12_BASE64" && -n "$NOTARY_KEY_P8_BASE64" ]] || { echo "::error::DEVELOPER_ID_APPLICATION is set but DEVELOPER_ID_P12_BASE64 / NOTARY_KEY_P8_BASE64 are missing"; exit 1; }
-          keychain="$RUNNER_TEMP/signing.keychain-db"
-          keychain_password="$(openssl rand -hex 24)"
-          printf '%s' "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
-          security create-keychain -p "$keychain_password" "$keychain"
-          security set-keychain-settings -lut 7200 "$keychain"
-          security unlock-keychain -p "$keychain_password" "$keychain"
-          security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASSWORD" -f pkcs12 -k "$keychain" -T /usr/bin/codesign
-          rm -f "$RUNNER_TEMP/cert.p12"
-          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" > /dev/null
-          security list-keychains -d user -s "$keychain" login.keychain-db
-          printf '%s' "$NOTARY_KEY_P8_BASE64" | base64 --decode > "$RUNNER_TEMP/notary-key.p8"
-          chmod 600 "$RUNNER_TEMP/notary-key.p8"
-          echo "SIGNING_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
-          echo "NOTARY_KEY_PATH=$RUNNER_TEMP/notary-key.p8" >> "$GITHUB_ENV"
-
-      - name: Build, sign, package
-        env:
-          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
-          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
-          BUILD_NUMBER: ${{ github.run_number }}
-        run: scripts/release.sh
-
-      - name: Release notes
-        run: |
-          : > "$RUNNER_TEMP/notes.md"
-          if [[ -z "$DEVELOPER_ID_APPLICATION" ]]; then
-            cat scripts/unsigned-notice.md >> "$RUNNER_TEMP/notes.md"
-          fi
-          scripts/changelog-notes.sh "$VERSION" >> "$RUNNER_TEMP/notes.md" \
-            || echo "::warning::no CHANGELOG.md section for $VERSION; using auto-generated notes"
-
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          args=(--title "SerialDeck $VERSION" --target "$GITHUB_SHA" --notes-file "$RUNNER_TEMP/notes.md")
-          # No changelog section -> let GitHub append generated notes after the notice (if any).
-          scripts/changelog-notes.sh "$VERSION" > /dev/null || args+=(--generate-notes)
-          gh release create "v$VERSION" dist/* "${args[@]}"
-
-      - name: Remove signing material
-        if: always()
-        run: |
-          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
-          rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/notary-key.p8"
+    uses: xdevapp/release/.github/workflows/release-app.yml@v1
+    with:
+      scheme: SerialDeck
+      platform: macos
+      # GitHub Releases only: there is no Mac App Store build.
+      channels: github
+      # The CHANGELOG.md section for the version; without one GitHub writes the notes.
+      notes-command: scripts/changelog-notes.sh "$VERSION"
+    secrets: inherit

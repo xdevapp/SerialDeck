@@ -10,8 +10,8 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    # Defaults for local builds. scripts/release.sh overrides both on the xcodebuild
-    # command line (tag v1.2.3 -> MARKETING_VERSION=1.2.3, CURRENT_PROJECT_VERSION=CI run number).
+    # Defaults for local builds. A release overrides both on the xcodebuild command line
+    # (tag v1.2.3 -> MARKETING_VERSION=1.2.3, CURRENT_PROJECT_VERSION=the commit count).
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:

@@ -11,9 +11,14 @@ test: gen
 	$(XCB) test
 run: build
 	open $(APP)
-# Release dmg + zip + checksums in dist/ (see docs/RELEASING.md). VERSION=1.2.3 make dist
+# Release dmg + zip + checksums in dist/ (see docs/RELEASING.md), built by the organisation's
+# shared release script from a checkout of https://github.com/xdevapp/release next to this
+# one. Without a Developer ID identity in the keychain the build is signed to run locally.
+RELEASE ?= ../release
 dist:
-	scripts/release.sh
+	@test -x $(RELEASE)/actions/release-app/release-github.sh || { \
+	  echo "clone https://github.com/xdevapp/release to $(RELEASE), or set RELEASE=<its path>"; exit 1; }
+	APP_SCHEME=SerialDeck ALLOW_ADHOC=$${ALLOW_ADHOC-true} $(RELEASE)/actions/release-app/release-github.sh dist
 icon:
 	scripts/make-icon.sh
 clean:

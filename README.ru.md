@@ -172,7 +172,7 @@ App/                     SwiftUI-приложение SerialDeck (+ Localizable.
 AppTests/                тесты сессии, прошивки, терминала, универсального доступа и локализации
 project.yml              описание для XcodeGen → SerialDeck.xcodeproj (в git не хранится)
 Makefile                 gen / build / test / run / dist / icon / clean
-scripts/                 release.sh (сборка, подпись, упаковка), changelog-notes.sh, генератор значка
+scripts/                 changelog-notes.sh, генератор значка
 .github/workflows/       ci.yml (тесты и сборка), release.yml (релиз на GitHub по тегам v*)
 docs/                    USER_GUIDE (en, ru), ARCHITECTURE, RELEASING, PLAN (исходный план)
 CONTRIBUTING.md  SECURITY.md  CHANGELOG.md  LICENSE

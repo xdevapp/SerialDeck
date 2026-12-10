@@ -170,7 +170,7 @@ App/                     SwiftUI app SerialDeck (+ Localizable.xcstrings, Assets
 AppTests/                session, flashing, terminal view, accessibility and localisation tests
 project.yml              XcodeGen spec → SerialDeck.xcodeproj (not committed)
 Makefile                 gen / build / test / run / dist / icon / clean
-scripts/                 release.sh (build, sign, package), changelog-notes.sh, icon generator
+scripts/                 changelog-notes.sh, icon generator
 .github/workflows/       ci.yml (tests + build), release.yml (GitHub Release on v* tags)
 docs/                    USER_GUIDE (en, ru), ARCHITECTURE, RELEASING, PLAN (original plan, Russian)
 CONTRIBUTING.md  SECURITY.md  CHANGELOG.md  LICENSE
