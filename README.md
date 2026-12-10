@@ -147,7 +147,7 @@ Full list: [Verification status](docs/ARCHITECTURE.md#verification-status).
 - ESP8266 stack dumps are not decoded.
 - No full VT100 emulation (cursor movement, full-screen programs).
 - No network ports (TCP / Telnet / RFC 2217), no BLE, no scripting.
-- No Mac App Store build; the app is not sandboxed.
+- No Mac App Store release. There is a sandboxed build in TestFlight, and it cannot flash: the sandbox does not let it run `esptool` or `avrdude`.
 
 ## Project layout
 

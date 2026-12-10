@@ -570,7 +570,7 @@ The full procedure is in [RELEASING.md](RELEASING.md); in short:
 - **Signing.** A release is signed with Developer ID, the app and the dmg are notarized and stapled, and any failure aborts — there is no fallback to an ad-hoc signature. A local `make dist` without the certificate is signed to run locally.
 - **Version.** A release takes the newest `vX.Y.Z` tag with its patch raised by one as `MARKETING_VERSION` (or the value in `project.yml`, when that is higher) and creates the tag itself; the values in `project.yml` are otherwise defaults for local builds.
 - **Workflows.** `.github/workflows/ci.yml` runs the package tests, the app tests and a Release build on every branch push and pull request, through the organisation's shared check. `.github/workflows/release.yml` runs on a push to `master` that changes the app (or manually, for a draft): package tests, then the shared release workflow, which publishes the GitHub Release with notes from `CHANGELOG.md`.
-- **Distribution** is through GitHub Releases only; there is no Mac App Store build.
+- **Distribution** is through GitHub Releases. Each release also uploads a sandboxed build (the `AppStore` configuration, `Config/AppStore.entitlements`) to App Store Connect for TestFlight; the sandbox does not let that build run `esptool` / `avrdude`, so it cannot flash.
 
 ## Verification status
 

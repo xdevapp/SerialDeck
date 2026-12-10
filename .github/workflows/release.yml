@@ -1,7 +1,8 @@
 name: Release
 
 # A push to master that changes the app is a release: tests, then a Developer ID
-# signed, notarized dmg and zip in GitHub Releases. The version is the last one
+# signed, notarized dmg and zip in GitHub Releases, and the sandboxed build in
+# App Store Connect (TestFlight). The version is the last one
 # with its patch raised by one, and the tag is created by the release — nobody
 # places it by hand. To start a minor or major version, write it as
 # MARKETING_VERSION in project.yml.
@@ -23,6 +24,7 @@ on:
     paths:
       - "App/**"
       - "Sources/**"
+      - "Config/**"
       - "project.yml"
       - "Package.swift"
     # A tag still works, for deciding the version by hand: it is the version.
@@ -46,8 +48,9 @@ jobs:
       # The package's tests (`swift test`) before anything is signed. The app's
       # own tests need a window and run in ci.yml, on the branch, before a merge.
       run-tests: true
-      # GitHub Releases only: there is no Mac App Store build.
-      channels: github
+      channels: github testflight
+      # The store build is its own configuration in project.yml: sandboxed.
+      testflight-configuration: AppStore
       auto-version: true
       # The CHANGELOG.md section for the version; without one GitHub writes the notes.
       notes-command: scripts/changelog-notes.sh "$VERSION"

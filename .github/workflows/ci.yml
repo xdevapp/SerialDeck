@@ -25,7 +25,18 @@ jobs:
     with:
       scheme: SerialDesk
       platform: macos
-      configurations: Release
+      # Release is the GitHub build, AppStore the sandboxed one.
+      configurations: Release AppStore
+      check-command: |
+        app=build/Build/Products/Release/SerialDesk.app
+        store=build/Build/Products/AppStore/SerialDesk.app
+        # An `if`, not a `!`: a negated command switches `set -e` off for itself.
+        if codesign -d --entitlements - "$app" 2>/dev/null | grep -q app-sandbox; then
+          echo "the GitHub build is sandboxed" >&2
+          exit 1
+        fi
+        codesign -d --entitlements - "$store" 2>/dev/null | grep -q app-sandbox
+        codesign -d --entitlements - "$store" 2>/dev/null | grep -q device.serial
       # The package's tests, then the app's. TEST_RUNNER_CI reaches the test
       # process as CI=1 and skips the tests that need accessibility permission,
       # which a build runner does not have.

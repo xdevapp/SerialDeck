@@ -4,12 +4,24 @@ options:
   deploymentTarget:
     macOS: "14.0"
   developmentLanguage: en
+# Two release configurations, because the app ships two ways:
+#   Release  — Developer ID, for GitHub Releases: not sandboxed, runs esptool
+#              and avrdude.
+#   AppStore — the build for App Store Connect (TestFlight): sandboxed, as the
+#              store requires. The sandbox does not let it run tools installed
+#              outside the app, so flashing is the GitHub build's.
+configs:
+  Debug: debug
+  Release: release
+  AppStore: release
 packages:
   SerialKit:
     path: .
 settings:
   base:
     SWIFT_VERSION: "6.0"
+    # The paid team: what the store build is signed for, read by the release process.
+    DEVELOPMENT_TEAM: C9KF3Z4D84
     # Defaults for local builds. A release overrides both on the xcodebuild command line
     # (tag v1.2.3 -> MARKETING_VERSION=1.2.3, CURRENT_PROJECT_VERSION=the commit count).
     MARKETING_VERSION: "0.1.0"
@@ -32,16 +44,23 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
         INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Alexey Pazyuk. GPL-3.0-or-later."
+        # No encryption of the app's own; without the key App Store Connect asks on every upload.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
-        # Not sandboxed: the app opens arbitrary serial devices and runs esptool/avrdude.
-        # Hardened Runtime (needed for notarization) requires no entitlements for either.
+        # Not sandboxed by default: the app opens arbitrary serial devices and runs
+        # esptool/avrdude. Hardened Runtime (needed for notarization) requires no
+        # entitlements for either. The AppStore configuration is the sandboxed one.
         ENABLE_APP_SANDBOX: NO
         SWIFT_EMIT_LOC_STRINGS: YES
       configs:
         Release:
           ENABLE_HARDENED_RUNTIME: YES
+        AppStore:
+          ENABLE_HARDENED_RUNTIME: YES
+          ENABLE_APP_SANDBOX: YES
+          CODE_SIGN_ENTITLEMENTS: Config/AppStore.entitlements
   SerialDeskTests:
     type: bundle.unit-test
     platform: macOS

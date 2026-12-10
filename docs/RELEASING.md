@@ -1,6 +1,7 @@
 # Releasing SerialDesk
 
-SerialDesk is distributed only through GitHub Releases (no Mac App Store build). A release is a
+SerialDesk is distributed through GitHub Releases; a sandboxed build of each release also goes to
+App Store Connect, for TestFlight (`make appstore` builds the same thing locally). A GitHub release is a
 universal (arm64 + x86_64) `SerialDesk-<version>.dmg`, the same app as a `.zip`, and a `.sha256` file.
 
 The build-and-publish process is not in this repository. It is the one every app in the organisation

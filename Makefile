@@ -1,11 +1,14 @@
 XCB = xcodebuild -project SerialDesk.xcodeproj -scheme SerialDesk -derivedDataPath build -quiet
 APP = build/Build/Products/Release/SerialDesk.app
 
-.PHONY: gen build test run dist icon clean
+.PHONY: gen build appstore test run dist icon clean
 gen:
 	xcodegen generate --quiet
 build: gen
 	$(XCB) -configuration Release build
+# The sandboxed build that goes to App Store Connect, signed to run locally.
+appstore: gen
+	$(XCB) -configuration AppStore build
 test: gen
 	swift test
 	$(XCB) test
