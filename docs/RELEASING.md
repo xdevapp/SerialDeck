@@ -10,25 +10,29 @@ repository carried its own `scripts/release.sh`; the shared script is that one, 
 
 ## Cutting a release
 
-1. In `CHANGELOG.md`, rename the working section to `## [X.Y.Z] - YYYY-MM-DD`. The text of this
-   section becomes the release notes (`scripts/changelog-notes.sh X.Y.Z` prints what will be used).
-2. Commit, make sure CI is green on `master`.
-3. Tag and push:
+A push to `master` that changes the app is a release. There is no tag to place.
 
-   ```sh
-   git tag -a vX.Y.Z -m "SerialDeck X.Y.Z"
-   git push origin vX.Y.Z
-   ```
+1. Do the work on a branch; CI checks it there (package tests, app tests, a Release build).
+2. In `CHANGELOG.md`, name the working section `## [X.Y.Z] - YYYY-MM-DD`, where X.Y.Z is the
+   version about to go out: the last released one with its patch raised by one. The text of this
+   section becomes the release notes (`scripts/changelog-notes.sh X.Y.Z` prints what will be used);
+   without a section for the version, GitHub writes the notes from the commits.
+3. Merge into `master`. The **Release** workflow runs the package tests, then builds, signs,
+   notarizes, packages and publishes the GitHub Release with the dmg, zip and checksums attached,
+   and creates the tag `vX.Y.Z` at the commit it built.
 
-4. The **Release** workflow runs the tests, then builds, signs, notarizes, packages and publishes the
-   GitHub Release with the dmg, zip and checksums attached. Started again after a failure, it replaces
-   the files on the release it finds.
+So `master` holds what has shipped, and anything not ready to ship stays on its branch. A push
+that touches only documentation, tests or workflows releases nothing.
 
-The tag is the version: `vX.Y.Z` becomes `MARKETING_VERSION` (CFBundleShortVersionString), and the
-commit count becomes `CURRENT_PROJECT_VERSION` (CFBundleVersion). The values in `project.yml`
-(`0.1.0` / `1`) are defaults for local development builds; nothing needs bumping there. A manual run
-(Actions → Release → Run workflow) has no tag to read, so it builds the version in `project.yml` and
-publishes it as `v<that version>` — useful for exercising the workflow, not the way to cut a release.
+The version counts itself: `MARKETING_VERSION` (CFBundleShortVersionString) is the newest
+`vX.Y.Z` tag with its patch raised by one, and the commit count becomes `CURRENT_PROJECT_VERSION`
+(CFBundleVersion). To start a minor or major version, write it as `MARKETING_VERSION` in
+`project.yml` — the release takes whichever is higher — and until the first release the version is
+the one written there. A tag pushed by hand still works and is then the version.
+
+A manual run (Actions → Release → Run workflow) builds the same thing and leaves the release as a
+**draft**: the files are there to look at, nothing is announced, and the next push to `master`
+publishes it. Started again after a failure, a run replaces the files on the release it finds.
 
 ## Signing
 

@@ -1,37 +1,37 @@
 name: CI
 
+# Package tests, app tests and a Release build, on every branch and pull request.
+# Not on master: a push there is a release (release.yml), which runs the package
+# tests itself.
+#
+# The check itself is the one every app in the organisation uses
+# (xdevapp/release); this file says which app and how its tests are run.
+
 on:
   push:
-    branches: ["**"]   # tags are built by release.yml
+    branches-ignore: [master]
   pull_request:
-  workflow_call:       # reused by release.yml
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}   # also unique when called from release.yml
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
-    runs-on: macos-26   # Xcode 26.x (Swift 6.2+); the package needs Swift tools 6.0
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Toolchain
-        run: xcodebuild -version && swift --version
-      - name: Package tests
-        run: swift test
-      - name: Build Release app
-        run: make build
-      - name: App tests
-        timeout-minutes: 15
-        env:
-          TEST_RUNNER_CI: "1"   # reaches the test process as CI=1; skips tests that need accessibility permission
-        run: |
-          set -o pipefail
-          xcodebuild -project SerialDeck.xcodeproj -scheme SerialDeck -derivedDataPath build test 2>&1 \
-            | grep -E "^(✔|✘|◇) |Test run with| error: |TEST (SUCCEEDED|FAILED)|BUILD FAILED"
+  check:
+    uses: xdevapp/release/.github/workflows/check-app.yml@v1
+    with:
+      scheme: SerialDeck
+      platform: macos
+      configurations: Release
+      # The package's tests, then the app's. TEST_RUNNER_CI reaches the test
+      # process as CI=1 and skips the tests that need accessibility permission,
+      # which a build runner does not have.
+      test-command: |
+        swift test
+        xcodegen generate --quiet
+        set -o pipefail
+        TEST_RUNNER_CI=1 xcodebuild -project SerialDeck.xcodeproj -scheme SerialDeck -derivedDataPath build test 2>&1 \
+          | grep -E "^(✔|✘|◇) |Test run with| error: |TEST (SUCCEEDED|FAILED)|BUILD FAILED"
