@@ -53,7 +53,7 @@ First release: a native macOS serial monitor, plotter and firmware-flashing fron
 - App icon; universal (Apple silicon + Intel) build with Hardened Runtime, distributed as a `.dmg` through GitHub Releases.
 
 **Project**
-- `SERIALDECK_EXTRA_PORTS` environment variable for testing against pseudo-terminals without hardware.
+- `SERIALDESK_EXTRA_PORTS` environment variable for testing against pseudo-terminals without hardware.
 - Documentation: README and User Guide in English and Russian, architecture notes, release procedure, contributing guide, security policy.
 - GitHub Actions workflows for CI and for releases on `v*` tags; `make dist` for a local release build.
 

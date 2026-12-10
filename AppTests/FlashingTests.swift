@@ -5,14 +5,14 @@ import Foundation
 import Testing
 import SerialFlash
 import SerialIO
-@testable import SerialDeck
+@testable import SerialDesk
 
 /// Flashing and crash decoding with fake tools: /bin/sh scripts in a temporary "home" that the
 /// session's ToolLocator is pointed at. Nothing real is ever flashed.
 @MainActor @Suite(.serialized)
 struct FlashingTests {
-    let defaults = UserDefaults(suiteName: "SerialDeckTests-\(UUID().uuidString)")!
-    let home = FileManager.default.temporaryDirectory.appending(path: "serialdeck-tools-\(UUID().uuidString)")
+    let defaults = UserDefaults(suiteName: "SerialDeskTests-\(UUID().uuidString)")!
+    let home = FileManager.default.temporaryDirectory.appending(path: "serialdesk-tools-\(UUID().uuidString)")
     let pty: PTY
     let session: Session
 

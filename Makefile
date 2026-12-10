@@ -1,5 +1,5 @@
-XCB = xcodebuild -project SerialDeck.xcodeproj -scheme SerialDeck -derivedDataPath build -quiet
-APP = build/Build/Products/Release/SerialDeck.app
+XCB = xcodebuild -project SerialDesk.xcodeproj -scheme SerialDesk -derivedDataPath build -quiet
+APP = build/Build/Products/Release/SerialDesk.app
 
 .PHONY: gen build test run dist icon clean
 gen:
@@ -18,8 +18,8 @@ RELEASE ?= ../release
 dist:
 	@test -x $(RELEASE)/actions/release-app/release-github.sh || { \
 	  echo "clone https://github.com/xdevapp/release to $(RELEASE), or set RELEASE=<its path>"; exit 1; }
-	APP_SCHEME=SerialDeck ALLOW_ADHOC=$${ALLOW_ADHOC-true} $(RELEASE)/actions/release-app/release-github.sh dist
+	APP_SCHEME=SerialDesk ALLOW_ADHOC=$${ALLOW_ADHOC-true} $(RELEASE)/actions/release-app/release-github.sh dist
 icon:
 	scripts/make-icon.sh
 clean:
-	rm -rf build build-release dist .build SerialDeck.xcodeproj
+	rm -rf build build-release dist .build SerialDesk.xcodeproj

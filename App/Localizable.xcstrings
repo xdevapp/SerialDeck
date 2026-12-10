@@ -171,36 +171,36 @@
         }
       }
     },
-    "About SerialDeck": {
+    "About SerialDesk": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Über SerialDeck"
+            "value": "Über SerialDesk"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About SerialDeck"
+            "value": "About SerialDesk"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acerca de SerialDeck"
+            "value": "Acerca de SerialDesk"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "О приложении SerialDeck"
+            "value": "О приложении SerialDesk"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关于 SerialDeck"
+            "value": "关于 SerialDesk"
           }
         }
       }

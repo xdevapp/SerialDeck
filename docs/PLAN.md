@@ -1,4 +1,4 @@
-# SerialDeck — план разработки
+# SerialDesk — план разработки
 
 > **Это исходный план разработки, сохранённый как исторический документ.** С тех пор проект изменился: например, появились прошивка через esptool/avrdude и расшифровка сбоев, а распространение идёт только через GitHub Releases.
 > Актуальное состояние описано в [README](../README.ru.md), [руководстве пользователя](USER_GUIDE.ru.md) и [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -68,9 +68,9 @@ Sources/SerialIO/        порт (termios/POSIX), поиск портов (IOKi
 Sources/SerialText/      ANSI, UTF-8 декодер, HEX, плоттер-парсер, история, line endings
 Tests/SerialIOTests/     тесты через pty (openpty) — железо не нужно
 Tests/SerialTextTests/
-App/                     SwiftUI-приложение SerialDeck (+ Localizable.xcstrings, Assets)
+App/                     SwiftUI-приложение SerialDesk (+ Localizable.xcstrings, Assets)
 AppTests/                тесты Session через pty
-project.yml              XcodeGen → SerialDeck.xcodeproj (не коммитится)
+project.yml              XcodeGen → SerialDesk.xcodeproj (не коммитится)
 Makefile                 gen / build / test / run
 docs/                    PLAN, USER_GUIDE (en, ru), ARCHITECTURE
 .github/workflows/ci.yml
@@ -80,7 +80,7 @@ docs/                    PLAN, USER_GUIDE (en, ru), ARCHITECTURE
 `UTF8StreamDecoder` → `ANSIParser` → `TerminalView` (NSTextView, добавление атрибутных строк пачками ~30 Гц)
 и параллельно → `LineAssembler` → `PlotParser` → `PlotterView`; сырые байты → HEX-вид и файл лога.
 
-Отладка без железа: переменная окружения `SERIALDECK_EXTRA_PORTS=/dev/ttys003,/dev/ttys004`
+Отладка без железа: переменная окружения `SERIALDESK_EXTRA_PORTS=/dev/ttys003,/dev/ttys004`
 добавляет в список произвольные пути (pty, socat).
 
 ## 4. Контракт публичного API (обязателен для агентов)

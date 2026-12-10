@@ -1,10 +1,10 @@
-# SerialDeck
+# SerialDesk
 
 [Русская версия](README.ru.md)
 
-SerialDeck is a native macOS serial monitor, plotter and firmware-flashing front end for Arduino, ESP32, ESP8266 and any other UART device. It shows coloured logs, charts numeric output, sends text or raw bytes, drives DTR/RTS, flashes boards through `esptool` and `avrdude`, and decodes ESP32 crash backtraces — in one window, with no third-party code inside. Swift 6, SwiftUI + AppKit, macOS 14 or later.
+SerialDesk is a native macOS serial monitor, plotter and firmware-flashing front end for Arduino, ESP32, ESP8266 and any other UART device. It shows coloured logs, charts numeric output, sends text or raw bytes, drives DTR/RTS, flashes boards through `esptool` and `avrdude`, and decodes ESP32 crash backtraces — in one window, with no third-party code inside. Swift 6, SwiftUI + AppKit, macOS 14 or later.
 
-![SerialDeck terminal showing a coloured ESP32 log with timestamps, the port and baud pickers in the toolbar, the send bar and the RX/TX counters](docs/images/terminal.png)
+![SerialDesk terminal showing a coloured ESP32 log with timestamps, the port and baud pickers in the toolbar, the send bar and the RX/TX counters](docs/images/terminal.png)
 
 ## Features
 
@@ -31,7 +31,7 @@ SerialDeck is a native macOS serial monitor, plotter and firmware-flashing front
 - Live chart in the Arduino Serial Plotter format: numbers separated by `,` `;` space or tab, optionally `label:value`.
 - Up to 16 series, sliding window (500 points by default), Y axis fitted to the data, legend, export to CSV.
 
-![SerialDeck plotter with several labelled series, the legend below the chart and the CSV export button](docs/images/plotter.png)
+![SerialDesk plotter with several labelled series, the legend below the chart and the CSV export button](docs/images/plotter.png)
 
 **Firmware flashing** (through external tools)
 - **Flash Firmware…** runs `esptool` (ESP32 / ESP8266) or `avrdude` (Arduino AVR boards) on the selected port. *Auto* picks the tool from the USB ID or by probing the device.
@@ -54,8 +54,8 @@ SerialDeck is a native macOS serial monitor, plotter and firmware-flashing front
 
 ## Install
 
-1. Download `SerialDeck-<version>.dmg` from the [Releases page](../../releases/latest).
-2. Open it and drag **SerialDeck** to **Applications**.
+1. Download `SerialDesk-<version>.dmg` from the [Releases page](../../releases/latest).
+2. Open it and drag **SerialDesk** to **Applications**.
 
 The app is a universal binary (Apple silicon and Intel) for macOS 14 or later.
 
@@ -71,14 +71,14 @@ other app. You can check the download against the `.sha256` file attached to the
 brew install esptool avrdude
 ```
 
-SerialDeck also finds the copies that come with the Arduino IDE and PlatformIO, and you can point it at any other copy in **Settings → Tools**. Crash decoding uses `addr2line` from the ESP32 toolchain of PlatformIO or the Arduino IDE.
+SerialDesk also finds the copies that come with the Arduino IDE and PlatformIO, and you can point it at any other copy in **Settings → Tools**. Crash decoding uses `addr2line` from the ESP32 toolchain of PlatformIO or the Arduino IDE.
 
 ## Build from source
 
 Requirements: macOS 14+, Xcode 16 or later (Swift 6), [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```sh
-make build   # generate SerialDeck.xcodeproj and build a Release app into build/
+make build   # generate SerialDesk.xcodeproj and build a Release app into build/
 make run     # build and launch
 make test    # swift test (core modules) + app tests via xcodebuild
 make dist    # universal dmg + zip + checksums in dist/ (see docs/RELEASING.md)
@@ -95,7 +95,7 @@ make dist    # universal dmg + zip + checksums in dist/ (see docs/RELEASING.md)
    void loop()  { Serial.println(analogRead(A0)); delay(20); }
    ```
 3. Close the Arduino IDE Serial Monitor (or any other program holding the port).
-4. Start SerialDeck, pick the port in the toolbar, set the baud rate to match `Serial.begin(...)` — 115200 here — and press **Connect** (⌘D).
+4. Start SerialDesk, pick the port in the toolbar, set the baud rate to match `Serial.begin(...)` — 115200 here — and press **Connect** (⌘D).
 5. The output appears in the terminal (⌘1); switch to the plotter (⌘2) to see the values as a chart.
 
 ### Flashing an ESP32
@@ -157,9 +157,9 @@ Sources/SerialIO/        serial port (termios/POSIX), port discovery (IOKit)
 Sources/SerialText/      ANSI parser, UTF-8 decoder, HEX, plot parser, history, line endings
 Sources/SerialFlash/     esptool / avrdude / addr2line: tool lookup, arguments, progress, runner
 Tests/                   tests for the three modules (pty-based, no hardware)
-App/                     SwiftUI app SerialDeck (+ Localizable.xcstrings, Assets.xcassets)
+App/                     SwiftUI app SerialDesk (+ Localizable.xcstrings, Assets.xcassets)
 AppTests/                session, flashing, terminal view, accessibility and localisation tests
-project.yml              XcodeGen spec → SerialDeck.xcodeproj (not committed)
+project.yml              XcodeGen spec → SerialDesk.xcodeproj (not committed)
 Makefile                 gen / build / test / run / dist / icon / clean
 scripts/                 changelog-notes.sh, icon generator
 .github/workflows/       ci.yml (tests + build), release.yml (GitHub Release on v* tags)
@@ -182,6 +182,6 @@ Bug reports, fixes and translations are welcome — see [CONTRIBUTING.md](CONTRI
 
 Copyright © 2026 Alexey Pazyuk.
 
-SerialDeck is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version (**GPL-3.0-or-later**). It is distributed without any warranty. See [LICENSE](LICENSE).
+SerialDesk is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version (**GPL-3.0-or-later**). It is distributed without any warranty. See [LICENSE](LICENSE).
 
-`esptool`, `avrdude` and `addr2line` are separate programs with their own licences. SerialDeck does not include or link them; it runs the copies installed on your Mac as external processes.
+`esptool`, `avrdude` and `addr2line` are separate programs with their own licences. SerialDesk does not include or link them; it runs the copies installed on your Mac as external processes.

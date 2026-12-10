@@ -5,12 +5,12 @@ import AppKit
 import SwiftUI
 import Testing
 import SerialText
-@testable import SerialDeck
+@testable import SerialDesk
 
 /// The real TerminalView (NSTextView) hosted in an offscreen window and fed by a real Session.
 @MainActor @Suite(.serialized)
 struct TerminalViewTests {
-    let defaults = UserDefaults(suiteName: "SerialDeckTests-\(UUID().uuidString)")!
+    let defaults = UserDefaults(suiteName: "SerialDeskTests-\(UUID().uuidString)")!
     let session: Session
     let window: NSWindow
     let textView: NSTextView

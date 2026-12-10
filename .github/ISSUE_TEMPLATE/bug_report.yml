@@ -5,8 +5,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: SerialDeck version
-      description: SerialDeck → About SerialDeck
+      label: SerialDesk version
+      description: SerialDesk → About SerialDesk
       placeholder: "0.1.0 (1)"
     validations:
       required: true

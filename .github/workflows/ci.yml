@@ -23,7 +23,7 @@ jobs:
   check:
     uses: xdevapp/release/.github/workflows/check-app.yml@v1
     with:
-      scheme: SerialDeck
+      scheme: SerialDesk
       platform: macos
       configurations: Release
       # The package's tests, then the app's. TEST_RUNNER_CI reaches the test
@@ -33,5 +33,5 @@ jobs:
         swift test
         xcodegen generate --quiet
         set -o pipefail
-        TEST_RUNNER_CI=1 xcodebuild -project SerialDeck.xcodeproj -scheme SerialDeck -derivedDataPath build test 2>&1 \
+        TEST_RUNNER_CI=1 xcodebuild -project SerialDesk.xcodeproj -scheme SerialDesk -derivedDataPath build test 2>&1 \
           | grep -E "^(✔|✘|◇) |Test run with| error: |TEST (SUCCEEDED|FAILED)|BUILD FAILED"

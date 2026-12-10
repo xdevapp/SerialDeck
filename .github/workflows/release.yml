@@ -41,7 +41,7 @@ jobs:
   release:
     uses: xdevapp/release/.github/workflows/release-app.yml@v1
     with:
-      scheme: SerialDeck
+      scheme: SerialDesk
       platform: macos
       # The package's tests (`swift test`) before anything is signed. The app's
       # own tests need a window and run in ci.yml, on the branch, before a merge.

@@ -135,7 +135,7 @@ final class PTY {
 }
 
 @Test func openNonexistentPathFails() {
-    let path = "/dev/cu.serialdeck-does-not-exist"
+    let path = "/dev/cu.serialdesk-does-not-exist"
     let port = SerialPort(path: path)
     #expect(throws: SerialError.openFailed(path: path, errno: ENOENT)) { try port.open() }
     #expect(!port.isOpen)
@@ -150,13 +150,13 @@ final class PTY {
 
 @Test func discoveryHonoursExtraPorts() async throws {
     let pty = try PTY()
-    setenv("SERIALDECK_EXTRA_PORTS", "/dev/serialdeck-missing, \(pty.path)", 1)
-    defer { unsetenv("SERIALDECK_EXTRA_PORTS") }
+    setenv("SERIALDESK_EXTRA_PORTS", "/dev/serialdesk-missing, \(pty.path)", 1)
+    defer { unsetenv("SERIALDESK_EXTRA_PORTS") }
 
     let ports = PortDiscovery.ports()
     #expect(ports.map(\.path) == ports.map(\.path).sorted())
     #expect(ports.contains { $0.path == pty.path && $0.name == (pty.path as NSString).lastPathComponent })
-    #expect(!ports.contains { $0.path == "/dev/serialdeck-missing" })
+    #expect(!ports.contains { $0.path == "/dev/serialdesk-missing" })
 
     let first = try await withTimeout {
         var iterator = PortDiscovery.updates(interval: .milliseconds(20)).makeAsyncIterator()

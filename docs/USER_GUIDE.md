@@ -1,4 +1,4 @@
-# SerialDeck User Guide
+# SerialDesk User Guide
 
 [Русская версия](USER_GUIDE.ru.md) · [README](../README.md)
 
@@ -8,7 +8,7 @@ Installing the app and the first-launch Gatekeeper prompt are covered in the [RE
 
 ## Window layout
 
-![SerialDeck window: toolbar, display bar, terminal with a coloured log, send bar and status bar](images/terminal.png)
+![SerialDesk window: toolbar, display bar, terminal with a coloured log, send bar and status bar](images/terminal.png)
 
 From top to bottom:
 
@@ -37,7 +37,7 @@ Things to know:
 - Selecting a different port disconnects the current one.
 - The dot on the Connect button and in the status bar is green when connected, orange while waiting for a lost device to return, grey when disconnected.
 - Only callout devices (`/dev/cu.*`) are listed — see [`/dev/cu.*` vs `/dev/tty.*`](#devcu-vs-devtty).
-- The port is opened exclusively. While SerialDeck is connected, other programs (Arduino IDE, PlatformIO, a separately started esptool) cannot open it, and vice versa. Disconnect before uploading from another program. Flashing from within SerialDeck handles this by itself.
+- The port is opened exclusively. While SerialDesk is connected, other programs (Arduino IDE, PlatformIO, a separately started esptool) cannot open it, and vice versa. Disconnect before uploading from another program. Flashing from within SerialDesk handles this by itself.
 - If the port cannot be opened, the banner says why: the port is in use by another application, permission denied, or no such device.
 
 ## Port settings
@@ -60,7 +60,7 @@ Things to know:
 
 The terminal (**⌘1**) shows what the device sends as text.
 
-- **ANSI colours and styles.** SGR sequences are rendered: the 16 standard colours (adapted to the light and dark appearance so they stay readable), the 256-colour palette, 24-bit colour, bold, dim, italic, underline, inverse, and reset. This covers ESP-IDF and ESPHome logs. All other escape sequences (cursor movement, screen clearing, window titles) are removed from the text — SerialDeck is a log viewer, not a full VT100 emulator.
+- **ANSI colours and styles.** SGR sequences are rendered: the 16 standard colours (adapted to the light and dark appearance so they stay readable), the 256-colour palette, 24-bit colour, bold, dim, italic, underline, inverse, and reset. This covers ESP-IDF and ESPHome logs. All other escape sequences (cursor movement, screen clearing, window titles) are removed from the text — SerialDesk is a log viewer, not a full VT100 emulator.
 - **Line breaks.** `\r\n` and `\n` both start a new line. A lone `\r` is dropped, so progress indicators that redraw one line using `\r` appear as consecutive text instead of being overwritten in place.
 - **Long lines.** A line longer than 4096 characters is split: a line break is inserted.
 - **Encoding.** Input is decoded as UTF-8. Multi-byte characters split between two reads are joined correctly; invalid bytes are shown as `�` (U+FFFD). A screen full of `�` usually means a wrong baud rate.
@@ -76,7 +76,7 @@ The terminal (**⌘1**) shows what the device sends as text.
 - **Search.** **⌘F** opens the standard macOS find bar for the terminal text; **⌘G** / **⇧⌘G** jump to the next / previous match.
 - **Filter.** Type into **Filter lines** to show only lines that contain the text. Matching ignores case. The unfinished last line (no line break received yet) is hidden while a filter is active.
 - **Scrollback.** The terminal keeps the last 10 000 lines by default; older lines are discarded. The limit and the font size are in Settings. The font itself is the system monospaced font.
-- **Lines added by SerialDeck.** Output of the flashing tools is shown dimmed, decoded crash frames in magenta. These lines are not written to the log file and do not appear in the HEX view.
+- **Lines added by SerialDesk.** Output of the flashing tools is shown dimmed, decoded crash frames in magenta. These lines are not written to the log file and do not appear in the HEX view.
 
 ## Sending
 
@@ -250,13 +250,13 @@ The first column is the sample number, then one column per series. A series with
 ## DTR, RTS and Break
 
 - **DTR** and **RTS** are toggle buttons in the toolbar (also in the Port menu), available while connected. What they do depends on the board: on Arduino Uno-class boards DTR is wired to reset; on ESP32/ESP8266 dev boards DTR and RTS drive the auto-reset circuit (see below); on plain USB-UART adapters they are free outputs.
-- Right after connecting both are shown as on, because the driver raises both lines when the port is opened. The exception is a chip's built-in USB-Serial/JTAG port, where SerialDeck releases both immediately — see below.
-- The toggles show what SerialDeck last set; the actual line state is not read back from the adapter.
+- Right after connecting both are shown as on, because the driver raises both lines when the port is opened. The exception is a chip's built-in USB-Serial/JTAG port, where SerialDesk releases both immediately — see below.
+- The toggles show what SerialDesk last set; the actual line state is not read back from the adapter.
 - **Send Break** (Device menu in the toolbar, or the Port menu) holds the TX line low for a fraction of a second. Some devices and bootloaders use a break as an "attention" signal.
 
 ## ESP32 reset and bootloader
 
-**Reset ESP32** (**⇧⌘R**) and **ESP32 Bootloader** are in the **Device** menu of the toolbar and in the Port menu. SerialDeck does the right thing for two kinds of boards.
+**Reset ESP32** (**⇧⌘R**) and **ESP32 Bootloader** are in the **Device** menu of the toolbar and in the Port menu. SerialDesk does the right thing for two kinds of boards.
 
 ### Boards with a USB-UART chip (CP210x, CH340, FTDI)
 
@@ -277,28 +277,28 @@ The same is meant to work on ESP8266 boards with this circuit (NodeMCU, Wemos D1
 
 When the board is connected through the chip's own USB port — it shows up as **Espressif USB JTAG/serial (303A:1001)** — there are no transistors: the chip itself interprets DTR and RTS as boot and reset signals.
 
-- **On connect SerialDeck releases RTS and DTR at once** (the toggles show them off). Left raised, they could push the chip into download mode the next time the port is closed or reopened.
+- **On connect SerialDesk releases RTS and DTR at once** (the toggles show them off). Left raised, they could push the chip into download mode the next time the port is closed or reopened.
 - **ESP32 Bootloader** uses a separate sequence for this port (the one esptool calls "USB-JTAG-Serial reset").
 - **Reset ESP32** uses the same RTS pulse as above.
 - If the chip was put into download mode **with the BOOT button**, a software reset does not leave it — see [Troubleshooting](#esp32-stays-in-download-mode-after-flashing).
 
-After either action both DTR and RTS are off. SerialDeck itself only enters the bootloader here; to write firmware use [Flashing firmware](#flashing-firmware), which does its own reset. To leave download mode, use Reset ESP32 or press the EN / RESET button.
+After either action both DTR and RTS are off. SerialDesk itself only enters the bootloader here; to write firmware use [Flashing firmware](#flashing-firmware), which does its own reset. To leave download mode, use Reset ESP32 or press the EN / RESET button.
 
 ## Flashing firmware
 
 ![Flash Firmware sheet: tool switch, tool status line, firmware file with its offset, options and the progress bar](images/flash.png)
 
-SerialDeck flashes boards by running the standard command-line tools for you: **esptool** for ESP32 / ESP8266 and **avrdude** for AVR-based Arduino boards. It builds the command line, shows the output and progress, and takes care of the serial connection. It does not build firmware — you need the `.bin` or `.hex` produced by the Arduino IDE, PlatformIO, ESP-IDF or ESPHome.
+SerialDesk flashes boards by running the standard command-line tools for you: **esptool** for ESP32 / ESP8266 and **avrdude** for AVR-based Arduino boards. It builds the command line, shows the output and progress, and takes care of the serial connection. It does not build firmware — you need the `.bin` or `.hex` produced by the Arduino IDE, PlatformIO, ESP-IDF or ESPHome.
 
 ### Installing the tools
 
-The tools are not part of SerialDeck:
+The tools are not part of SerialDesk:
 
 ```sh
 brew install esptool avrdude
 ```
 
-SerialDeck looks for each tool in this order and uses the first copy that can run:
+SerialDesk looks for each tool in this order and uses the first copy that can run:
 
 | | esptool | avrdude |
 |---|---|---|
@@ -364,13 +364,13 @@ Other actions in the ESP form:
 
 3. Press **Flash**.
 
-For **Leonardo and Micro** SerialDeck first opens the port at 1200 baud and closes it, which restarts the board into its bootloader. The board then reappears, usually under a different port name; SerialDeck waits up to five seconds for the new port and flashes that one. Keep other boards from being plugged in during those seconds.
+For **Leonardo and Micro** SerialDesk first opens the port at 1200 baud and closes it, which restarts the board into its bootloader. The board then reappears, usually under a different port name; SerialDesk waits up to five seconds for the new port and flashes that one. Keep other boards from being plugged in during those seconds.
 
 Boards that do not use these bootloaders — the Nano Every, boards programmed through an ISP programmer — are not supported.
 
 ### While the tool runs
 
-- **The session disconnects** from the port so that the tool can use it, and **reconnects when the job ends** if it was connected before. If the board is still rebooting at that moment, SerialDeck keeps trying, as with auto-reconnect.
+- **The session disconnects** from the port so that the tool can use it, and **reconnects when the job ends** if it was connected before. If the board is still rebooting at that moment, SerialDesk keeps trying, as with auto-reconnect.
 - The command line (starting with `$`) and the tool's output appear **dimmed in the terminal**. Progress redraws are collapsed, so a progress bar ends up as one line.
 - The sheet shows a **progress bar** and the tool's latest line. Progress restarts for each file and each phase (write, verify).
 - **Cancel** stops the tool. A cancelled write leaves the flash half-written; flash again.
@@ -388,7 +388,7 @@ When ESP32 firmware crashes it prints addresses instead of function names:
 Backtrace: 0x400d1234:0x3ffb1f20 0x400d5678:0x3ffb1f40
 ```
 
-SerialDeck can translate them on the spot:
+SerialDesk can translate them on the spot:
 
 1. Select the port, then **Port → Decode Crashes with ELF…** (also in the **Device** menu of the toolbar).
 2. Choose the `.elf` file **of the firmware that is running on the device** — it sits next to the `.bin` in the build folder (PlatformIO: `.pio/build/<env>/firmware.elf`; the Arduino IDE and ESP-IDF put it in their build directory). An ELF from a different build gives wrong names.
@@ -485,7 +485,7 @@ The app follows the system light/dark appearance and the system language (Englis
 | Port | Flash Firmware… | |
 | Port | Decode Crashes with ELF… | |
 | Port | Stop Decoding Crashes (file) — only while an ELF is set | |
-| SerialDeck | Settings… | ⌘, |
+| SerialDesk | Settings… | ⌘, |
 
 The **Device** menu in the toolbar repeats Reset ESP32, ESP32 Bootloader, Send Break, Flash Firmware… and the crash-decoding items.
 
@@ -495,13 +495,13 @@ In the input field: **Return** sends, **↑** / **↓** browse the history.
 
 ### "The port is in use by another application"
 
-Another program holds the port: the Arduino IDE Serial Monitor or Plotter, PlatformIO / ESP-IDF monitor, `screen`, a running upload, or another SerialDeck tab. Close it or disconnect there, then connect again. The reverse also applies: uploads from the Arduino IDE fail while SerialDeck is connected to the board.
+Another program holds the port: the Arduino IDE Serial Monitor or Plotter, PlatformIO / ESP-IDF monitor, `screen`, a running upload, or another SerialDesk tab. Close it or disconnect there, then connect again. The reverse also applies: uploads from the Arduino IDE fail while SerialDesk is connected to the board.
 
 ### The board does not appear in the port list
 
 - **Charge-only cable.** Many USB cables have no data wires. Try a cable that is known to transfer data.
 - **Missing driver.** Boards with CH340/CH341 or CP210x USB-UART chips need a driver on some macOS versions. Recent macOS releases include drivers for the common chips; if the board still does not show up, install the chip vendor's driver (WCH for CH34x, Silicon Labs for CP210x).
-- **Check whether macOS sees the device at all:** run `ls /dev/cu.*` in Terminal before and after plugging in. If nothing new appears, the problem is the cable, the driver or the board — not SerialDeck.
+- **Check whether macOS sees the device at all:** run `ls /dev/cu.*` in Terminal before and after plugging in. If nothing new appears, the problem is the cable, the driver or the board — not SerialDesk.
 - On Mac laptops, macOS may ask whether to allow a new USB accessory to connect; the device stays invisible until you allow it.
 
 ### Garbage or `�` characters instead of text
@@ -524,13 +524,13 @@ The baud rate does not match. Set the rate used in `Serial.begin(...)`. Common c
 
 Seen on boards connected through the built-in USB-Serial/JTAG port (ESP32-C3 / S3): if download mode was entered **by hand with the BOOT button**, the reset that esptool performs after flashing — and Reset ESP32 — leaves the chip in download mode. The boot log shows `boot:0x20 (DOWNLOAD…)` followed by `waiting for download`.
 
-With esptool 5 or newer SerialDeck avoids this by itself: on these ports it asks esptool to finish with a watchdog reset, which does start the firmware. With an older esptool, or after **Reset ESP32** / a manual RTS pulse, press the board's **RESET (EN)** button once, without holding BOOT.
+With esptool 5 or newer SerialDesk avoids this by itself: on these ports it asks esptool to finish with a watchdog reset, which does start the firmware. With an older esptool, or after **Reset ESP32** / a manual RTS pulse, press the board's **RESET (EN)** button once, without holding BOOT.
 
 ### Flashing fails: "Failed to connect" / "No serial data received"
 
 esptool could not get the chip into download mode by itself. This happens when the firmware on the chip is crash-looping or has reconfigured the USB port, and on boards without an auto-reset circuit.
 
-Enter download mode by hand: **hold BOOT, press and release RESET (EN), release BOOT**, then press **Flash** again. (SerialDeck shows this hint in the sheet when it recognises the failure.) After a flash done this way, press RESET once — see the previous entry.
+Enter download mode by hand: **hold BOOT, press and release RESET (EN), release BOOT**, then press **Flash** again. (SerialDesk shows this hint in the sheet when it recognises the failure.) After a flash done this way, press RESET once — see the previous entry.
 
 Other things to check: the right port is selected, no other program holds it, and the cable carries data. Try a lower baud rate in the sheet if the connection succeeds but the transfer breaks off.
 
@@ -546,7 +546,7 @@ ESPHome counts boots that end too early. Several quick resets in a row — repea
 
 ### "avrdude cannot be run: Bad CPU type in executable"
 
-On a Mac with Apple silicon and without Rosetta, an Intel-only copy of avrdude does not start. The avrdude that comes with the Arduino IDE can be such a copy. Install a native one and SerialDeck will prefer it:
+On a Mac with Apple silicon and without Rosetta, an Intel-only copy of avrdude does not start. The avrdude that comes with the Arduino IDE can be such a copy. Install a native one and SerialDesk will prefer it:
 
 ```sh
 brew install avrdude
@@ -556,7 +556,7 @@ Or point **Settings → Tools** at a native copy.
 
 ### esptool or avrdude "not found" although it is installed
 
-Apps started from Finder do not see the `PATH` from your shell profile. SerialDeck adds `/opt/homebrew/bin` and `/usr/local/bin` itself; a tool installed anywhere else (a Python virtual environment, `pipx`, a custom prefix) must be entered in **Settings → Tools**. A script whose Python interpreter no longer exists is treated as not runnable.
+Apps started from Finder do not see the `PATH` from your shell profile. SerialDesk adds `/opt/homebrew/bin` and `/usr/local/bin` itself; a tool installed anywhere else (a Python virtual environment, `pipx`, a custom prefix) must be entered in **Settings → Tools**. A script whose Python interpreter no longer exists is treated as not runnable.
 
 ### Crashes are not decoded
 
@@ -575,13 +575,13 @@ The device came back under a different `/dev/cu.*` name, or another program grab
 
 ### `/dev/cu.*` vs `/dev/tty.*`
 
-macOS creates two device nodes per serial port. `/dev/tty.*` is the "dial-in" node: opening it waits for the carrier-detect signal, which most boards never raise, so programs can hang on it. `/dev/cu.*` is the "callout" node and opens immediately. SerialDeck lists only `/dev/cu.*`; if another tool's instructions mention `/dev/tty.usbserial-0001`, the port to pick here is the one whose path is `/dev/cu.usbserial-0001`.
+macOS creates two device nodes per serial port. `/dev/tty.*` is the "dial-in" node: opening it waits for the carrier-detect signal, which most boards never raise, so programs can hang on it. `/dev/cu.*` is the "callout" node and opens immediately. SerialDesk lists only `/dev/cu.*`; if another tool's instructions mention `/dev/tty.usbserial-0001`, the port to pick here is the one whose path is `/dev/cu.usbserial-0001`.
 
 ### Permission and security prompts
 
 - **First launch is blocked by Gatekeeper** — releases are not notarized yet; see [First launch](../README.md#first-launch-the-gatekeeper-prompt) in the README.
-- Serial ports need no special permission on macOS, and SerialDeck is not sandboxed. A "permission denied" error on a port means the device node's file permissions do not allow your user to open it — unusual for USB adapters.
-- When you save a log or output to Desktop, Documents or Downloads for the first time, or pick firmware from there, macOS may ask whether SerialDeck may access that folder. Allow it, or use another location.
+- Serial ports need no special permission on macOS, and SerialDesk is not sandboxed. A "permission denied" error on a port means the device node's file permissions do not allow your user to open it — unusual for USB adapters.
+- When you save a log or output to Desktop, Documents or Downloads for the first time, or pick firmware from there, macOS may ask whether SerialDesk may access that folder. Allow it, or use another location.
 
 ## Hardware check-list
 

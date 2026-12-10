@@ -22,7 +22,7 @@ public struct PortInfo: Identifiable, Hashable, Sendable {
 }
 
 public enum PortDiscovery {
-    /// All serial ports (`/dev/cu.*`) plus existing paths from `SERIALDECK_EXTRA_PORTS` (comma-separated), sorted by path.
+    /// All serial ports (`/dev/cu.*`) plus existing paths from `SERIALDESK_EXTRA_PORTS` (comma-separated), sorted by path.
     public static func ports() -> [PortInfo] {
         var result: [PortInfo] = []
         var iterator: io_iterator_t = 0
@@ -45,7 +45,7 @@ public enum PortDiscovery {
                     serialNumber: parent("USB Serial Number") as? String))
             }
         }
-        for extra in (ProcessInfo.processInfo.environment["SERIALDECK_EXTRA_PORTS"] ?? "").split(separator: ",") {
+        for extra in (ProcessInfo.processInfo.environment["SERIALDESK_EXTRA_PORTS"] ?? "").split(separator: ",") {
             let path = extra.trimmingCharacters(in: .whitespaces)
             if FileManager.default.fileExists(atPath: path), !result.contains(where: { $0.path == path }) {
                 result.append(PortInfo(path: path, name: defaultName(path)))

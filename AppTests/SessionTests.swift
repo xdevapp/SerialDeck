@@ -5,7 +5,7 @@ import Foundation
 import Testing
 import SerialIO
 import SerialText
-@testable import SerialDeck
+@testable import SerialDesk
 
 /// A pty pair: the test drives `master`, the Session opens `path` (the slave side).
 final class PTY {
@@ -79,7 +79,7 @@ struct SessionTests {
     let session: Session
 
     init() throws {
-        defaults = UserDefaults(suiteName: "SerialDeckTests-\(UUID().uuidString)")!
+        defaults = UserDefaults(suiteName: "SerialDeskTests-\(UUID().uuidString)")!
         pty = try PTY()
         session = Session(defaults: defaults)
         session.selectedPath = pty.path
@@ -97,7 +97,7 @@ struct SessionTests {
     }
 
     @Test func openFailureIsReported() {
-        session.selectedPath = "/dev/cu.serialdeck-does-not-exist"
+        session.selectedPath = "/dev/cu.serialdesk-does-not-exist"
         session.connect()
         #expect(session.state == .disconnected)
         #expect(session.errorText?.isEmpty == false)
@@ -143,7 +143,7 @@ struct SessionTests {
 
     @Test func reconnectsWhenTheDeviceComesBack() async throws {
         // The "device node" is a symlink to a pty, so it can disappear and reappear at the same path.
-        let link = NSTemporaryDirectory() + "serialdeck-test-\(UUID().uuidString)"
+        let link = NSTemporaryDirectory() + "serialdesk-test-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: link) }
         try FileManager.default.createSymbolicLink(atPath: link, withDestinationPath: pty.path)
         session.reconnectInterval = .milliseconds(30)
@@ -251,7 +251,7 @@ struct SessionTests {
     }
 
     @Test func logsReceivedDataAndSavesOutput() async throws {
-        let dir = FileManager.default.temporaryDirectory.appending(path: "serialdeck-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appending(path: "serialdesk-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         session.connect()
@@ -267,7 +267,7 @@ struct SessionTests {
     }
 
     @Test func timestampsAreNeutralAndDoNotDisturbANSIState() async throws {
-        let log = FileManager.default.temporaryDirectory.appending(path: "serialdeck-\(UUID().uuidString).log")
+        let log = FileManager.default.temporaryDirectory.appending(path: "serialdesk-\(UUID().uuidString).log")
         defer { try? FileManager.default.removeItem(at: log) }
         var runs: [StyledRun] = []
         session.terminalSink = { reset, _, new in runs = reset ? new : runs + new }
@@ -352,7 +352,7 @@ struct SessionTests {
 
             """
         #expect(session.plotCSV == expected)
-        let url = FileManager.default.temporaryDirectory.appending(path: "serialdeck-\(UUID().uuidString).csv")
+        let url = FileManager.default.temporaryDirectory.appending(path: "serialdesk-\(UUID().uuidString).csv")
         defer { try? FileManager.default.removeItem(at: url) }
         session.exportPlot(to: url)
         #expect(try String(contentsOf: url, encoding: .utf8) == expected)

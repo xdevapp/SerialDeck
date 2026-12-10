@@ -1,6 +1,6 @@
-name: SerialDeck
+name: SerialDesk
 options:
-  bundleIdPrefix: io.github.pazyuk
+  bundleIdPrefix: com.pazyuk
   deploymentTarget:
     macOS: "14.0"
   developmentLanguage: en
@@ -15,7 +15,7 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  SerialDeck:
+  SerialDesk:
     type: application
     platform: macOS
     sources: [App]
@@ -28,7 +28,7 @@ targets:
         product: SerialFlash
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.pazyuk.serialdeck
+        PRODUCT_BUNDLE_IDENTIFIER: serialdesk.pazyuk.com
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
         INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Alexey Pazyuk. GPL-3.0-or-later."
@@ -42,22 +42,22 @@ targets:
       configs:
         Release:
           ENABLE_HARDENED_RUNTIME: YES
-  SerialDeckTests:
+  SerialDeskTests:
     type: bundle.unit-test
     platform: macOS
     sources: [AppTests]
     dependencies:
-      - target: SerialDeck
+      - target: SerialDesk
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.pazyuk.serialdeck.tests
+        PRODUCT_BUNDLE_IDENTIFIER: serialdesk.pazyuk.com.tests
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
 schemes:
-  SerialDeck:
+  SerialDesk:
     build:
       targets:
-        SerialDeck: all
+        SerialDesk: all
     test:
-      targets: [SerialDeckTests]
+      targets: [SerialDeskTests]

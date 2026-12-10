@@ -1,7 +1,7 @@
-# Releasing SerialDeck
+# Releasing SerialDesk
 
-SerialDeck is distributed only through GitHub Releases (no Mac App Store build). A release is a
-universal (arm64 + x86_64) `SerialDeck-<version>.dmg`, the same app as a `.zip`, and a `.sha256` file.
+SerialDesk is distributed only through GitHub Releases (no Mac App Store build). A release is a
+universal (arm64 + x86_64) `SerialDesk-<version>.dmg`, the same app as a `.zip`, and a `.sha256` file.
 
 The build-and-publish process is not in this repository. It is the one every app in the organisation
 uses, [xdevapp/release](https://github.com/xdevapp/release): `.github/workflows/release.yml` here is
@@ -92,24 +92,24 @@ The app icon is generated: `make icon` redraws `App/Assets.xcassets/AppIcon.appi
 Releases are notarized, so this applies only to a build made locally without the certificate
 (`make dist` on a Mac that does not have it) and handed to somebody else.
 
-After downloading with a browser the app is quarantined. On first launch macOS says SerialDeck
+After downloading with a browser the app is quarantined. On first launch macOS says SerialDesk
 "cannot be opened because Apple cannot check it for malicious software" (wording varies by version). To run it:
 
 - macOS 15 and later: try to open it once, then System Settings → Privacy & Security → scroll to
   Security → **Open Anyway**, and confirm.
 - macOS 14: right-click the app → **Open** → **Open**.
-- Or remove the quarantine flag: `xattr -dr com.apple.quarantine /Applications/SerialDeck.app`.
+- Or remove the quarantine flag: `xattr -dr com.apple.quarantine /Applications/SerialDesk.app`.
 
 This is needed once per downloaded version.
 
 ## Verifying a downloaded build
 
 ```sh
-shasum -a 256 -c SerialDeck-1.2.3.sha256          # run next to the downloaded dmg and zip
-codesign --verify --deep --strict --verbose=2 /Applications/SerialDeck.app
-codesign -dv --verbose=4 /Applications/SerialDeck.app   # Identifier=io.github.pazyuk.serialdeck
-spctl -a -vv /Applications/SerialDeck.app
-xcrun stapler validate SerialDeck-1.2.3.dmg
+shasum -a 256 -c SerialDesk-1.2.3.sha256          # run next to the downloaded dmg and zip
+codesign --verify --deep --strict --verbose=2 /Applications/SerialDesk.app
+codesign -dv --verbose=4 /Applications/SerialDesk.app   # Identifier=serialdesk.pazyuk.com
+spctl -a -vv /Applications/SerialDesk.app
+xcrun stapler validate SerialDesk-1.2.3.dmg
 ```
 
 Expected for a notarized release: `Authority=Developer ID Application: …`, `flags=0x10000(runtime)`,

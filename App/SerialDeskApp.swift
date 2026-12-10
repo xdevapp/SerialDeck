@@ -5,7 +5,7 @@ import AppKit
 import SwiftUI
 
 @main
-struct SerialDeckApp: App {
+struct SerialDeskApp: App {
     init() { Pref.register(in: .standard) }
 
     var body: some Scene {
@@ -23,7 +23,7 @@ struct AppCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
-            Button("About SerialDeck") {
+            Button("About SerialDesk") {
                 let credits = String(localized: "A native serial monitor and plotter for Arduino, ESP32 and other UART devices.")
                 NSApp.orderFrontStandardAboutPanel(options: [.credits: NSAttributedString(string: credits, attributes: [
                     .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),

@@ -5,7 +5,7 @@ import AppKit
 import SwiftUI
 import Testing
 import SerialFlash
-@testable import SerialDeck
+@testable import SerialDesk
 
 /// Walks the accessibility tree AppKit reports for a SwiftUI view hosted in an offscreen window
 /// (never shown). Returns role and name (label, else title) of every element.
@@ -63,8 +63,8 @@ struct AccessibilityTests {
     }
 
     @Test func flashSheetControlsAreNamed() async throws {
-        let session = Session(defaults: UserDefaults(suiteName: "SerialDeckTests-\(UUID().uuidString)")!)
-        session.selectedPath = "/dev/cu.serialdeck-test"
+        let session = Session(defaults: UserDefaults(suiteName: "SerialDeskTests-\(UUID().uuidString)")!)
+        session.selectedPath = "/dev/cu.serialdesk-test"
         session.tools = ToolLocator(home: URL(fileURLWithPath: "/nonexistent"), searchPath: [])   // run no real tools
         var settings = FlashSettings()
         settings.segments = [.init(path: "/tmp/app.bin", offset: "0x10000")]
@@ -82,7 +82,7 @@ struct AccessibilityTests {
 
     @Test func plotterExportButtonIsNamed() async throws {
         let pty = try PTY()
-        let session = Session(defaults: UserDefaults(suiteName: "SerialDeckTests-\(UUID().uuidString)")!)
+        let session = Session(defaults: UserDefaults(suiteName: "SerialDeskTests-\(UUID().uuidString)")!)
         session.selectedPath = pty.path
         session.connect()
         // Not left waiting to reconnect: a leftover session would grab another test's pty at the same path.

@@ -57,7 +57,7 @@ struct ContentView: View {
                 .help("Switch between terminal and plotter")
             }
         }
-        .navigationTitle(session.selectedPort.map(USBChips.displayName) ?? "SerialDeck")
+        .navigationTitle(session.selectedPort.map(USBChips.displayName) ?? "SerialDesk")
         .focusedSceneValue(session)
         .sheet(isPresented: Bindable(session.flash).isPresented) { FlashSheet(session: session) }
     }

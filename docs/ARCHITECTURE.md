@@ -1,4 +1,4 @@
-# SerialDeck Architecture
+# SerialDesk Architecture
 
 [README](../README.md) · [User Guide](USER_GUIDE.md) · [Releasing](RELEASING.md) · [Contributing](../CONTRIBUTING.md)
 
@@ -11,9 +11,9 @@ Contents: [Modules](#modules) · [Data flow](#data-flow) · [Flashing and crash 
 | `SerialIO` | `Sources/SerialIO/` | Opening and configuring a serial port (POSIX / termios / ioctl), reading, writing, modem lines, ESP32 reset sequences; port discovery through IOKit | Foundation, IOKit |
 | `SerialText` | `Sources/SerialText/` | Pure text and byte processing: UTF-8 stream decoding, ANSI parsing, line assembly, timestamp prefixing, HEX dump/parse, escape decoding, plot line parsing, send history | Foundation |
 | `SerialFlash` | `Sources/SerialFlash/` | Everything about external tools except the UI: locating `esptool`, `avrdude` and `addr2line`, building their arguments, parsing their output and progress, running them as child processes | Foundation |
-| `SerialDeck` app | `App/` | SwiftUI + AppKit user interface, the per-window `Session`, settings, localisation (`Localizable.xcstrings`), app icon | all three |
+| `SerialDesk` app | `App/` | SwiftUI + AppKit user interface, the per-window `Session`, settings, localisation (`Localizable.xcstrings`), app icon | all three |
 
-The three libraries are products of the SwiftPM package **SerialKit** (`Package.swift`). They do not depend on each other or on any UI framework, and are tested with plain `swift test`. The app target is described by `project.yml`; XcodeGen turns it into `SerialDeck.xcodeproj`, which is not committed. The app links SerialKit statically as a local package.
+The three libraries are products of the SwiftPM package **SerialKit** (`Package.swift`). They do not depend on each other or on any UI framework, and are tested with plain `swift test`. The app target is described by `project.yml`; XcodeGen turns it into `SerialDesk.xcodeproj`, which is not committed. The app links SerialKit statically as a local package.
 
 App sources:
 
@@ -26,7 +26,7 @@ App sources:
 | `PlotterView.swift` | Swift Charts plot |
 | `SendBar.swift` | Input field, line ending, send mode, repeat, macros |
 | `SettingsView.swift` | Settings window: General, Macros (Tools is in `Flashing.swift`) |
-| `SerialDeckApp.swift` | Scenes and menu commands |
+| `SerialDeskApp.swift` | Scenes and menu commands |
 
 There are no third-party dependencies. `esptool`, `avrdude` and `addr2line` are not bundled or linked; they are separate programs found on the user's Mac and run as child processes.
 
@@ -179,7 +179,7 @@ public enum PortDiscovery {
 }
 ```
 
-- `ports()` enumerates `IOSerialBSDClient` services, takes each callout device (`/dev/cu.*`) and looks up `USB Product Name`, `idVendor`, `idProduct` and `USB Serial Number` on the service's parents. It then adds every existing path from the `SERIALDECK_EXTRA_PORTS` environment variable (comma-separated, duplicates skipped). The result is sorted by path.
+- `ports()` enumerates `IOSerialBSDClient` services, takes each callout device (`/dev/cu.*`) and looks up `USB Product Name`, `idVendor`, `idProduct` and `USB Serial Number` on the service's parents. It then adds every existing path from the `SERIALDESK_EXTRA_PORTS` environment variable (comma-separated, duplicates skipped). The result is sorted by path.
 - `updates()` yields the current list immediately, then again whenever it changes.
 
 ### Settings and errors
@@ -485,7 +485,7 @@ public enum BacktraceParser {
 | Suite | Runs with | Covers |
 |---|---|---|
 | `Tests/SerialTextTests` | `swift test` | ANSI (colours, reset, escapes split at every position, stripping), UTF-8 split at every byte, `LineAssembler`, `LinePrefixer`, HEX dump/parse and errors, `LineEnding`, `EscapeDecoder`, `PlotParser`, `SendHistory` |
-| `Tests/SerialIOTests` | `swift test` | Over a pty pair from `openpty`: read, write (including a payload larger than the pty buffer), `close()` finishing the stream, closing the master side as an unplug, `apply`, errors for a missing path, `SERIALDECK_EXTRA_PORTS` |
+| `Tests/SerialIOTests` | `swift test` | Over a pty pair from `openpty`: read, write (including a payload larger than the pty buffer), `close()` finishing the stream, closing the master side as an unplug, `apply`, errors for a missing path, `SERIALDESK_EXTRA_PORTS` |
 | `Tests/SerialFlashTests` | `swift test` | `ToolLocator` against a temporary fake home (search order, version ordering, dangling interpreters, avrdude config, addr2line by architecture); `ESPTool` arguments for v5 and v4, version / offset / chip-info parsing, connect-failure detection; `AVRBoard` table, `FlashTarget.byUSBID`, avrdude arguments; `ProgressParser` for all three output styles; `BacktraceParser`; `FlashRunner` with `/bin/sh` (merged output, streaming, cancel, launch failures) plus a 300-run stress test |
 | `AppTests/SessionTests.swift` | `make test` | `Session` over a pty with an isolated `UserDefaults` suite: connect and receive, open failure, text / HEX send, local echo, auto-reconnect (the "device" is a symlink to a pty that is removed and recreated), filter / HEX / timestamps, neutral timestamps not disturbing ANSI state, incremental view updates and pause, plotting, plot domain, CSV export, hard wrap, logging and Save Output, repeat send, chip names, last-known port info, USB-JTAG line release on connect, per-port settings. Also the String Catalog completeness test |
 | `AppTests/FlashingTests.swift` | `make test` | Flash jobs against **fake `esptool` / `avrdude` / `addr2line` shell scripts** in a temporary home: disconnect → output in the terminal → reconnect, staying disconnected, non-zero exit, cancel, launch failure, no port / no tool, chip info and backup size, tool choice by USB ID, Detect (ESP, AVR fallback, nothing answers), the manual-boot hint, per-port flash settings and ELF, backtrace decoding, missing addr2line reported once |
@@ -498,11 +498,11 @@ In the pty tests, `SerialPort` opens the slave side as if it were a serial devic
 
 ### Running the app against a fake device
 
-`SERIALDECK_EXTRA_PORTS` adds arbitrary device paths to the port list (comma-separated; paths that do not exist are skipped). The variable must be set in the app's environment, so start the binary directly rather than through Finder:
+`SERIALDESK_EXTRA_PORTS` adds arbitrary device paths to the port list (comma-separated; paths that do not exist are skipped). The variable must be set in the app's environment, so start the binary directly rather than through Finder:
 
 ```sh
 make build
-SERIALDECK_EXTRA_PORTS=/dev/ttys003 build/Build/Products/Release/SerialDeck.app/Contents/MacOS/SerialDeck
+SERIALDESK_EXTRA_PORTS=/dev/ttys003 build/Build/Products/Release/SerialDesk.app/Contents/MacOS/SerialDesk
 ```
 
 **Python** (standard library only). This script creates a pty, prints its path, emits plotter data and prints whatever the app sends:
@@ -512,7 +512,7 @@ import math, os, pty, select, tty
 
 master, slave = pty.openpty()   # keep `slave` open so the path stays valid
 tty.setraw(slave)               # no echo before the app connects
-print("SERIALDECK_EXTRA_PORTS=" + os.ttyname(slave), flush=True)
+print("SERIALDESK_EXTRA_PORTS=" + os.ttyname(slave), flush=True)
 t = 0.0
 while True:
     if select.select([], [master], [], 0)[1]:   # skip the sample if nobody is reading
@@ -532,7 +532,7 @@ socat -d -d pty,raw,echo=0 pty,raw,echo=0
 # ... N PTY is /dev/ttys004
 ```
 
-Give one path to the app through `SERIALDECK_EXTRA_PORTS` and use the other as the "device":
+Give one path to the app through `SERIALDESK_EXTRA_PORTS` and use the other as the "device":
 
 ```sh
 printf '\033[0;32mI (123) boot: hello\033[0m\r\n' > /dev/ttys004   # device → app
@@ -564,9 +564,9 @@ Adding a new user-visible string:
 
 The full procedure is in [RELEASING.md](RELEASING.md); in short:
 
-- **Bundle.** Identifier `io.github.pazyuk.serialdeck`, deployment target macOS 14, app icon generated by `scripts/make-icon.swift` into `App/Assets.xcassets`.
+- **Bundle.** Identifier `serialdesk.pazyuk.com`, deployment target macOS 14, app icon generated by `scripts/make-icon.swift` into `App/Assets.xcassets`.
 - **Not sandboxed.** The app opens arbitrary serial devices and runs `esptool` / `avrdude` / `addr2line`. Hardened Runtime is enabled for Release builds and needs no entitlements for either, so the app is signed without an entitlements file.
-- **The release build** (`make dist`, and the Release workflow) is the organisation's shared process, [xdevapp/release](https://github.com/xdevapp/release), not a script of this repository. It builds a universal (arm64 + x86_64) Release app into its own derived-data directory `build-release/`, re-signs it, and produces `dist/SerialDeck-<version>.dmg`, the same app as `.zip`, and a `.sha256` file. The bundle contains no nested code (the SwiftPM libraries are linked statically); the script refuses to continue if it finds any.
+- **The release build** (`make dist`, and the Release workflow) is the organisation's shared process, [xdevapp/release](https://github.com/xdevapp/release), not a script of this repository. It builds a universal (arm64 + x86_64) Release app into its own derived-data directory `build-release/`, re-signs it, and produces `dist/SerialDesk-<version>.dmg`, the same app as `.zip`, and a `.sha256` file. The bundle contains no nested code (the SwiftPM libraries are linked statically); the script refuses to continue if it finds any.
 - **Signing.** A release is signed with Developer ID, the app and the dmg are notarized and stapled, and any failure aborts — there is no fallback to an ad-hoc signature. A local `make dist` without the certificate is signed to run locally.
 - **Version.** A release takes the newest `vX.Y.Z` tag with its patch raised by one as `MARKETING_VERSION` (or the value in `project.yml`, when that is higher) and creates the tag itself; the values in `project.yml` are otherwise defaults for local builds.
 - **Workflows.** `.github/workflows/ci.yml` runs the package tests, the app tests and a Release build on every branch push and pull request, through the organisation's shared check. `.github/workflows/release.yml` runs on a push to `master` that changes the app (or manually, for a draft): package tests, then the shared release workflow, which publishes the GitHub Release with notes from `CHANGELOG.md`.
@@ -669,7 +669,7 @@ From the source; the items marked *(noted in source)* are the deliberate shortcu
 
 The automated tests cannot exercise the following:
 
-- USB metadata from IOKit: product name, VID/PID, serial number. A pty and `SERIALDECK_EXTRA_PORTS` entries have none.
+- USB metadata from IOKit: product name, VID/PID, serial number. A pty and `SERIALDESK_EXTRA_PORTS` entries have none.
 - Actual baud rates. On a pty the rate has no effect, and `IOSSIOSPEED` returns `ENOTTY`, which `SerialPort` deliberately ignores; a real driver refusing a non-standard rate is reported as `configurationFailed`.
 - Parity, stop bits and hardware flow control on the wire (the tests check only that the termios flags are set).
 - DTR / RTS lines, break, and therefore both reset sequences with their timings.
